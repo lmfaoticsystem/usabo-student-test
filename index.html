@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>USABO question bank</title>
+<meta name="claude:search" content="A practice question bank for the USA Biology Olympiad covering cell biology, molecular biology, metabolism, genetics, evolution, biosystematics, protein biochemistry, plant anatomy, physiology, hormones and photosynthesis, neurobiology, endocrine and excretory physiology. Students answer multiple-choice, select-all, short-answer, true/false, data-interpretation, matching and ordering questions, check answers with explanations, or sit a timed exam with IBO-style partial credit. A progress grid shows how much of each domain has been written and attempted. Similar to a quiz app or test-prep flashcard drill.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f5fa;--surface:#ffffff;--ink:#22204a;--muted:#5f6280;--line:#dcdeeb;
+  --hema:#3b3486;--hema-soft:#e9e7f7;--eosin:#c23d74;--eosin-soft:#fbe6ef;
+  --ok:#1b7553;--ok-soft:#e1f2ea;--bad:#b02e5d;--bad-soft:#fbe5ee;
+  --cell-empty:#e3e4ef;--cell-written:#c9c4ef;
+  --serif:"Newsreader",Georgia,"Times New Roman",serif;
+  --sans:"Public Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#14132a;--surface:#1d1c38;--ink:#ecebfb;--muted:#a7a9c4;--line:#33325a;
+  --hema:#aea6ff;--hema-soft:#2b2856;--eosin:#ff82b2;--eosin-soft:#3d1a2c;
+  --ok:#62d4a3;--ok-soft:#163a2e;--bad:#ff8bb1;--bad-soft:#3d1a2b;
+  --cell-empty:#2a2948;--cell-written:#4b4590;color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#14132a;--surface:#1d1c38;--ink:#ecebfb;--muted:#a7a9c4;--line:#33325a;
+  --hema:#aea6ff;--hema-soft:#2b2856;--eosin:#ff82b2;--eosin-soft:#3d1a2c;
+  --ok:#62d4a3;--ok-soft:#163a2e;--bad:#ff8bb1;--bad-soft:#3d1a2b;
+  --cell-empty:#2a2948;--cell-written:#4b4590;color-scheme:dark;}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans)}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--eosin);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+header h1{font-family:var(--serif);font-weight:500;font-size:2.1rem;line-height:1.15;margin:0 0 4px;letter-spacing:-.01em}
+header p{margin:0;color:var(--muted)}
+.map{margin:22px 0 28px;display:flex;flex-wrap:wrap;gap:14px 22px}
+.map-block{min-width:0}
+.map-block h3{font-size:.78rem;font-weight:600;color:var(--muted);margin:0 0 6px}
+.map-block h3 span{font-weight:400}
+.cells{display:grid;grid-template-columns:repeat(25,7px);gap:2px}
+.cell{width:7px;height:7px;border-radius:2px;background:var(--cell-empty)}
+.cell.w{background:var(--cell-written)}
+.cell.s1{background:var(--eosin)} .cell.s2{background:color-mix(in srgb,var(--eosin) 45%,var(--hema))} .cell.s3{background:var(--hema)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.8rem;color:var(--muted);margin-top:-14px;margin-bottom:24px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;align-items:start}
+aside{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+aside label{display:block;font-size:.8rem;font-weight:600;color:var(--muted);margin:12px 0 4px}
+aside label:first-of-type{margin-top:0}
+aside select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.stats{margin-top:20px;border-top:1px solid var(--line);padding-top:14px}
+.stats h2{font-size:.9rem;margin:0 0 8px}
+.statrow{display:flex;justify-content:space-between;font-size:.85rem;padding:3px 0}
+.statrow b{font-variant-numeric:tabular-nums}
+.bar{height:5px;background:var(--cell-empty);border-radius:3px;overflow:hidden;margin:2px 0 8px}
+.bar span{display:block;height:100%;background:var(--hema)}
+.reset{margin-top:12px;background:none;border:none;color:var(--muted);font-size:.8rem;text-decoration:underline;padding:0}
+.modes{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px;width:max-content;margin-bottom:16px}
+.modes button{border:none;background:none;padding:7px 16px;border-radius:7px;font-weight:600;color:var(--muted)}
+.modes button[aria-pressed="true"]{background:var(--hema);color:var(--surface)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px 26px}
+.qmeta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.8rem;color:var(--muted);margin-bottom:12px;align-items:center}
+.qmeta .num{font-weight:700;color:var(--ink)}
+.tag{background:var(--hema-soft);color:var(--hema);padding:2px 8px;border-radius:20px;font-weight:600}
+.tag.d-Challenge{background:var(--eosin-soft);color:var(--eosin)}
+.stem{font-family:var(--serif);font-size:1.22rem;line-height:1.55;margin:0 0 18px;max-width:68ch;white-space:pre-line}
+.hint{font-size:.85rem;color:var(--muted);margin:-8px 0 10px}
+.opt .k.sq{border-radius:6px}
+.short{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--bg)}
+.short input{width:100%;max-width:420px;font:inherit;font-size:16px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.short.correct{border-color:var(--ok);background:var(--ok-soft)} .short.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;text-align:left;width:100%;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:11px 14px;align-items:flex-start}
+.opt .k{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--muted);display:grid;place-items:center;font-size:.8rem;font-weight:700;color:var(--muted)}
+.opt[aria-checked="true"]{border-color:var(--hema);background:var(--hema-soft)}
+.opt[aria-checked="true"] .k{background:var(--hema);border-color:var(--hema);color:var(--surface)}
+.opt.correct{border-color:var(--ok);background:var(--ok-soft)}
+.opt.correct .k{background:var(--ok);border-color:var(--ok);color:var(--surface)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.wrong .k{background:var(--bad);border-color:var(--bad);color:var(--surface)}
+.opt .why{display:block;font-size:.86rem;color:var(--muted);margin-top:4px}
+.opt:disabled{cursor:default;color:inherit}
+.tf{display:grid;gap:8px}
+.tfrow{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}
+.tfrow .letter{font-weight:700;color:var(--muted)}
+.tfrow.correct{border-color:var(--ok);background:var(--ok-soft)}
+.tfrow.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:none;background:var(--surface);padding:6px 12px;font-size:.85rem;font-weight:600;min-width:62px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--hema);color:var(--surface)}
+.seg button:disabled{cursor:default}
+.key{font-size:.78rem;font-weight:600;margin-top:4px}
+.key.ok{color:var(--ok)} .key.bad{color:var(--bad)}
+.mrow{display:grid;grid-template-columns:minmax(120px,200px) 1fr;gap:12px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}
+.mrow select{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.mrow.correct{border-color:var(--ok);background:var(--ok-soft)} .mrow.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.orow{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--bg)}
+.orow .pos{font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.orow.correct{border-color:var(--ok);background:var(--ok-soft)} .orow.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.mv{display:flex;gap:4px}
+.mv button{border:1px solid var(--line);background:var(--surface);border-radius:6px;width:32px;height:30px;display:grid;place-items:center}
+.mv button:disabled{opacity:.35;cursor:default}
+.mv svg{width:14px;height:14px}
+figure{margin:0 0 18px;overflow-x:auto}
+figure svg.chart{display:block;width:100%;max-width:600px;height:auto}
+.chart text{fill:var(--muted);font:11px var(--sans)}
+.chart .axis{stroke:var(--muted);stroke-width:1}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .lbl{fill:var(--ink);font-weight:600;font-size:11.5px}
+.ftable{border-collapse:collapse;font-variant-numeric:tabular-nums;min-width:320px}
+.ftable th,.ftable td{border-bottom:1px solid var(--line);padding:7px 16px 7px 0;text-align:left}
+.ftable th{font-size:.82rem;color:var(--muted)}
+.legend-c{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;color:var(--muted);margin-top:4px}
+.legend-c i{display:inline-block;width:14px;height:3px;margin-right:6px;vertical-align:3px;border-radius:2px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:9px 16px;font-weight:600}
+.btn.primary{background:var(--hema);border-color:var(--hema);color:var(--surface)}
+.btn:disabled{opacity:.45;cursor:default}
+.spacer{flex:1}
+.feedback{margin-top:20px;border-left:3px solid var(--hema);padding:4px 0 4px 16px}
+.feedback .score{font-weight:700;margin:0 0 6px}
+.feedback .score.full{color:var(--ok)} .feedback .score.none{color:var(--bad)}
+.feedback p{margin:0 0 6px;max-width:70ch}
+.feedback .ref{font-size:.8rem;color:var(--muted)}
+.empty{text-align:center;padding:40px 10px;color:var(--muted)}
+.palette{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px}
+.palette button{width:30px;height:30px;border-radius:7px;border:1px solid var(--line);background:var(--surface);font-size:.78rem;font-weight:600;font-variant-numeric:tabular-nums}
+.palette button.done{background:var(--hema-soft);border-color:var(--hema);color:var(--hema)}
+.palette button.cur{outline:2px solid var(--eosin);outline-offset:1px}
+.palette button.r1{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.palette button.r0{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.palette button.rh{background:var(--hema-soft);border-color:var(--hema);color:var(--hema)}
+.examhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap}
+.timer{font-variant-numeric:tabular-nums;font-weight:700;font-size:1.1rem}
+.timer.low{color:var(--bad)}
+.setup p{color:var(--muted);max-width:60ch}
+.setup .row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 18px}
+.choice{border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:8px 16px;font-weight:600}
+.choice[aria-pressed="true"]{border-color:var(--hema);background:var(--hema-soft);color:var(--hema)}
+.result h2{font-family:var(--serif);font-weight:500;font-size:1.6rem;margin:0 0 4px}
+.result table{border-collapse:collapse;margin:14px 0;width:100%;max-width:480px}
+.result td,.result th{border-bottom:1px solid var(--line);padding:6px 10px 6px 0;text-align:left;font-variant-numeric:tabular-nums}
+.result th{font-size:.82rem;color:var(--muted)}
+#ask{border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:22px;max-width:380px}
+#ask::backdrop{background:rgba(20,19,42,.45)}
+#ask p{margin:0 0 16px}
+#ask div{display:flex;gap:8px;justify-content:flex-end}
+@media (max-width:820px){
+  .layout{grid-template-columns:1fr}
+  .card{padding:18px}
+  .mrow{grid-template-columns:1fr}
+  header h1{font-size:1.7rem}
+  .map{gap:12px 14px;margin:16px 0 22px}
+  .map-block{flex:0 0 calc(50% - 7px)}
+  .cells{grid-template-columns:repeat(25,5px);gap:1.5px}
+  .cell{width:5px;height:5px;border-radius:1px}
+}
+@media (prefers-reduced-motion:no-preference){.feedback{animation:fb .25s ease-out}@keyframes fb{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}}
+.xopt{display:flex;gap:8px;align-items:center;margin:10px 0}
+.xlist{max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:8px;margin-top:8px}
+.xlist table{width:100%;font-size:14px}
+.stemcell{color:var(--muted)}
+.xh{font-family:var(--serif);font-weight:500;margin:14px 0 4px}
+.xs{font-weight:600}.xs.none{color:var(--muted)}.xs.ans{color:var(--ok)}.xs.part{color:var(--eosin)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>USABO question bank</h1>
+  <p id="subtitle"></p>
+</header>
+<div class="map" id="map" aria-label="Bank progress by domain"></div>
+<div class="legend"><span><i style="background:var(--cell-empty)"></i>Not yet written</span><span><i style="background:var(--cell-written)"></i>Written, not tried</span><span><i style="background:var(--eosin)"></i>Tried, under 50%</span><span><i style="background:color-mix(in srgb,var(--eosin) 45%,var(--hema))"></i>Tried, 50–99%</span><span><i style="background:var(--hema)"></i>Tried, full marks</span></div>
+<div class="layout">
+<aside>
+  <label for="f-subtopic">Subtopic</label>
+  <select id="f-subtopic"></select>
+  <label for="f-format">Format</label>
+  <select id="f-format"></select>
+  <label for="f-difficulty">Difficulty</label>
+  <select id="f-difficulty"></select>
+  <label for="f-status">Show</label>
+  <select id="f-status"><option value="">All questions</option><option value="new">Not tried yet</option><option value="missed">Not full marks</option></select>
+  <div class="stats" id="stats"></div>
+</aside>
+<main>
+  <div class="modes" role="group" aria-label="Mode">
+    <button id="m-practice" aria-pressed="true">Practice</button>
+    <button id="m-exam" aria-pressed="false">Timed exam</button>
+  </div>
+  <div id="view"></div>
+</main>
+</div>
+</div>
+<dialog id="ask"><p id="ask-msg"></p><div><button class="btn" id="ask-no">Cancel</button><button class="btn primary" id="ask-yes">OK</button></div></dialog>
+<script>
+const NB="Neurobiology", EN="Endocrine", AN="Animal A&P";
+const Q=[{"id":"NB-001","domain":"Animal A&P","subtopic":"Neurobiology","format":"mcq","difficulty":"Foundation","ref":"Campbell Ch. 48","stem":"The resting membrane potential of a typical neuron (about −70 mV) is mainly the result of:","options":["Open K⁺ leak channels that make the resting membrane far more permeable to K⁺ than to Na⁺","The Na⁺/K⁺-ATPase moving 3 Na⁺ out for every 2 K⁺ in, which directly generates most of the voltage","A high resting permeability to Na⁺","Active transport of Cl⁻ out of the cell"],"answer":0,"why":["K⁺ diffuses out down its gradient through leak channels, leaving unbalanced negative charge inside, so Vm sits near E_K.","The pump’s direct electrogenic effect is only a few mV. Its main job is maintaining the gradients the leak channels use.","High Na⁺ permeability would pull Vm toward E_Na (about +60 mV), not −70 mV.","Cl⁻ in most neurons is near equilibrium at rest and is not the main determinant."],"explanation":"Vm is set mostly by which ions the membrane is permeable to. At rest that is K⁺, so Vm lies close to E_K, slightly less negative because of a small Na⁺ leak."},{"id":"NB-002","domain":"Animal A&P","subtopic":"Neurobiology","format":"mcq","difficulty":"Finals","ref":"Campbell Ch. 48","stem":"At 37 °C, a neuron has [K⁺]ᵢ = 140 mM and [K⁺]ₒ = 5 mM. Using the Nernst equation (E = 61.5 log([ion]ₒ/[ion]ᵢ) mV for a monovalent cation), E_K is closest to:","options":["−89 mV","−61 mV","+89 mV","−70 mV"],"answer":0,"why":["61.5 × log(5/140) = 61.5 × (−1.45) ≈ −89 mV.","This is the constant 61.5 with a sign, not the calculated potential.","The sign is wrong: K⁺ is concentrated inside, so E_K is negative.","−70 mV is a typical resting potential, which is less negative than E_K because of Na⁺ leak."],"explanation":"log(5/140) = log(0.0357) ≈ −1.45, so E_K ≈ −89 mV. The real resting potential is less negative because the membrane is slightly permeable to Na⁺."},{"id":"NB-003","domain":"Animal A&P","subtopic":"Neurobiology","format":"mcq","difficulty":"Finals","ref":"Campbell Ch. 48","stem":"Extracellular K⁺ around a neuron rises from 5 mM to 20 mM and stays there. What is the most likely effect?","options":["The membrane hyperpolarizes and the neuron becomes harder to excite","The membrane depolarizes; sustained depolarization inactivates voltage-gated Na⁺ channels, so excitability ultimately falls","No change, because the Na⁺/K⁺-ATPase immediately compensates","The action potential overshoot increases"],"answer":1,"why":["Raising [K⁺]ₒ makes E_K less negative, so Vm depolarizes rather than hyperpolarizes.","Correct. Many Na⁺ channels get stuck in the inactivated state, so fewer are available to fire (depolarization block).","The pump cannot cancel a fourfold change in the extracellular K⁺ gradient.","Overshoot depends on E_Na and Na⁺ channel availability. With more channels inactivated, it tends to shrink."],"explanation":"This is why hyperkalemia is dangerous for the heart. A small depolarization may briefly increase excitability, but sustained depolarization inactivates Na⁺ channels and reduces it."},{"id":"NB-004","domain":"Animal A&P","subtopic":"Neurobiology","format":"mcq","difficulty":"Foundation","ref":"Campbell Ch. 48","stem":"The absolute refractory period of an axon is primarily due to:","options":["Voltage-gated K⁺ channels remaining open","Inactivation of voltage-gated Na⁺ channels","Depletion of intracellular K⁺","The Na⁺/K⁺-ATPase restoring ion gradients"],"answer":1,"why":["Open K⁺ channels contribute to the relative refractory period, when a stronger stimulus can still fire the cell.","Correct. While the inactivation gate is closed, no stimulus can reopen the channel.","A single action potential changes ion concentrations by a negligible amount.","The pump is not needed between individual action potentials."],"explanation":"Na⁺ channels must return from inactivated to closed (which needs repolarization) before they can open again. This also makes action potentials travel in one direction."},{"id":"NB-005","domain":"Animal A&P","subtopic":"Neurobiology","format":"mcq","difficulty":"Finals","ref":"Campbell Ch. 48","stem":"Which change would most increase conduction velocity in a myelinated axon of fixed diameter?","options":["Increasing the capacitance of the internodal membrane","Adding more myelin wraps, which raises internodal membrane resistance and lowers capacitance","Increasing the axial (internal) resistance of the axoplasm","Spreading voltage-gated Na⁺ channels evenly along the internodes"],"answer":1,"why":["Higher capacitance means more charge is spent charging the membrane, which slows spread.","Correct. Less current leaks out and less charges the membrane, so the depolarization reaches the next node faster.","Higher axial resistance reduces current flow along the axon, which slows conduction.","Concentrating channels at nodes is what makes saltatory conduction work. Spreading them out removes the advantage."],"explanation":"Myelin works like insulation: it increases membrane resistance and reduces capacitance, so passive current spreads far and fast between nodes of Ranvier."},{"id":"CS-001","domain":"Cell & Molecular","subtopic":"Cell structure","format":"mcq","difficulty":"Foundation","ref":"Class 1 Questions, Q1","stem":"What molecule is produced by catalase?","options":["H2O2","H2O","O3","H2"],"answer":1},{"id":"CS-002","domain":"Cell & Molecular","subtopic":"Cell structure","format":"mcq","difficulty":"Finals","ref":"Class 1 Questions, Q2","stem":"Which of the following techniques is used to observe movement of a specific molecule in a cell?","options":["Confocal microscopy","FRET","FRAP","Optical microscopy"],"answer":2},{"id":"CS-003","domain":"Cell & Molecular","subtopic":"Cell structure","format":"mcq","difficulty":"Foundation","ref":"Class 1 Questions, Q3","stem":"Which statement is incorrect about the cytoskeleton?","options":["Microtubules are the thickest cytoskeletal fiber","Microfilaments are made of actin","Intermediate filaments are responsible for holding organelles in place","Pseudopodia are made of microtubules"],"answer":3},{"id":"CS-004","domain":"Cell & Molecular","subtopic":"Cell structure","format":"mcq","difficulty":"Foundation","ref":"Class 1 Questions, Q4","stem":"A hypothetical cell is found to secrete large amounts of a lipid hormone. Which of the following organelles is most likely to be found in larger quantities in this cell relative to other cells?","options":["Rough ER","Smooth ER","Ribosomes","Lysosomes"],"answer":1},{"id":"CS-005","domain":"Cell & Molecular","subtopic":"Cell structure","format":"mcq","difficulty":"Finals","ref":"Class 1 Questions, Q5","stem":"A scientist is testing the function of cathepsin 3, a lysosomal protease, in different conditions. Which of the following would likely cause the ability of cathepsin 3 to increase the most?","options":["Lowering pH from 7 to 2","Raising pH from 7 to 12","Increasing the temperature from 37 degrees Celsius to 50 degrees Celsius","Decreasing the temperature from 37 degrees Celsius to 24 degrees Celsius"],"answer":0},{"id":"GE-001","domain":"Genetics & Evolution","subtopic":"Mendelian genetics","format":"mcq","difficulty":"Foundation","ref":"Genetics Questions, Q1","stem":"In peas, having smooth seeds is completely dominant to having wrinkled seeds. If two plants that are true-bred for smooth seeds and wrinkled seeds, respectively, are crossed, what percent of their offspring will have smooth seeds?","options":["25%","50%","75%","100%"],"answer":3},{"id":"GE-002","domain":"Genetics & Evolution","subtopic":"Mendelian genetics","format":"mcq","difficulty":"Foundation","ref":"Genetics Questions, Q2","stem":"In peas, having smooth seeds is completely dominant to having wrinkled seeds. If two plants that are true-bred for smooth seeds and wrinkled seeds, respectively, are crossed, what percent of the F2 generation would have wrinkled seeds?","options":["0%","25%","50%","75%"],"answer":1},{"id":"GE-003","domain":"Genetics & Evolution","subtopic":"Mendelian genetics","format":"mcq","difficulty":"Finals","ref":"Genetics Questions, Q3","stem":"In peas, having purple flowers is dominant to white flowers and having green pods is dominant to yellow pods. A true breeding plant with purple flowers and green pods is crossed with a true breeding plant with white flowers and yellow pods. What fraction of the F2 generation will have purple flowers and yellow pods?","options":["9/16","6/16","3/16","1/16"],"answer":2},{"id":"GE-004","domain":"Genetics & Evolution","subtopic":"Mendelian genetics","format":"mcq","difficulty":"Foundation","ref":"Genetics Questions, Q4","stem":"In snapdragons, red flowers and white flowers display incomplete dominance. If two plants that are heterogeneous for the flower color gene are crossed, which of the following best describes the offspring?","options":["¼ red, ¼ white, ½ white with red spots","¼ red, ¼ white, ½ pink","½ red, ½ white","All red"],"answer":1},{"id":"GE-005","domain":"Genetics & Evolution","subtopic":"Mendelian genetics","format":"mcq","difficulty":"Finals","ref":"Genetics Questions, Q5","stem":"Hemophilia is a recessive X-linked disorder. What fraction of a male with hemophilia and a female who is not a carrier for the gene’s children would have hemophilia?","options":["0% of the males, 0% of the females","50% of the males, 0% of the females","50% of the males, 50% of the females","100% of the males, 50% of the females"],"answer":0},{"id":"PL-001","domain":"Plant A&P","subtopic":"Plant structure & physiology","format":"mcq","difficulty":"Foundation","ref":"Class 8 Worksheet, Q1","stem":"In which of the following plant types are vascular bundles found scattered throughout?","options":["Bryophytes","Gymnosperms","Monocots","Dicots"],"answer":2},{"id":"PL-002","domain":"Plant A&P","subtopic":"Plant structure & physiology","format":"mcq","difficulty":"Finals","ref":"Class 8 Worksheet, Q2","stem":"Which of the following is not a characteristic of dicots when compared to monocots?","options":["Much larger","Vascular tissue spread throughout the stem","Includes many flowering plants and fruiting trees","Many different vein patterns"],"answer":1},{"id":"PL-003","domain":"Plant A&P","subtopic":"Plant structure & physiology","format":"mcq","difficulty":"Foundation","ref":"Class 8 Worksheet, Q3","stem":"Which of the following is false about xylem?","options":["It transports water from the shoot to the roots","It consists of primarily dead cells","It is a type of vascular tissue","One method of water transport is transpirational pull"],"answer":0},{"id":"PL-004","domain":"Plant A&P","subtopic":"Plant structure & physiology","format":"short","difficulty":"Foundation","ref":"Class 8 Worksheet, Q4","stem":"What tissue in plants is responsible for transporting sugars produced in the leaves down to the roots and is primarily made up of cells that are alive?","accept":["Phloem"]},{"id":"PL-005","domain":"Plant A&P","subtopic":"Plant structure & physiology","format":"mcq","difficulty":"Finals","ref":"Class 8 Worksheet, Q5","stem":"What cells in the egg function to help guide the pollen tube?","options":["Antipodal cells","Egg Cells","Central Nuclei","Synergid cells"],"answer":3},{"id":"FUN-01T","domain":"Biosystematics","subtopic":"Fungi","format":"mcq","difficulty":"Challenge","ref":"Fungi, Toss-up 1","stem":"Which of the following are true of the structure of fungi?\nI. Most fungi grow only as single cells, or yeasts\nII. Septa have pores large enough to allow nuclei to pass through\nIII. Coenocytic fungi are fungi that lack septa","options":["II only","III only","II and III","I, II, and III"],"answer":2},{"id":"FUN-01B","domain":"Biosystematics","subtopic":"Fungi","format":"mcq","difficulty":"Challenge","ref":"Fungi, Bonus 1","stem":"Which of the following are true of mycorrhizae?\nI. They are the mutualistic relationships between fungi that have haustoria and plants roots\nII. Haustoria are specialized hyphae\nIII. Ectomycorrhizal fungi extend hyphae through the cell wall and in tubes formed by the invagination of the plasma membrane","options":["I only","II only","I and II","I, II, and III"],"answer":2},{"id":"FUN-02B","domain":"Biosystematics","subtopic":"Fungi","format":"mcq","difficulty":"Challenge","ref":"Fungi, Bonus 2","stem":"Which of the following statements are true of chytrids?\nI. They are found mainly in the ocean\nII. They are the only fungi to have flagellated spores\nIII. Their spores are called zoospores","options":["II only","III only","II and III","I, II, and III"],"answer":2},{"id":"FUN-03T","domain":"Biosystematics","subtopic":"Fungi","format":"mcq","difficulty":"Challenge","ref":"Fungi, Toss-up 3","stem":"Which of the following are true of zygomycetes?\nI. Karyogamy produces a zygosporangium\nII. The hyphae of zygomycetes are often coenocytic\nIII. Zygosporangia can only survive for a short period of time","options":["None of them","II only","I and II","II and III"],"answer":1},{"id":"FUN-03B","domain":"Biosystematics","subtopic":"Fungi","format":"mcq","difficulty":"Challenge","ref":"Fungi, Bonus 3","stem":"Which of the following are true of ascomycetes?\nI. They reproduce sexually using conidia\nII. Research on the ascomycete Neurospora led to the one gene one enzyme hypothesis\nIII. The gene density of Neurospora is higher than the gene density in humans","options":["II only","III only","II and III","I, II, and III"],"answer":2}];
+const DOMAINS=[["Animal A&P",250],["Cell & Molecular",200],["Genetics & Evolution",200],["Plant A&P",150],["Ecology",100],["Ethology",50],["Biosystematics",50]];
+const FORMATS={mcq:"Multiple choice",tf:"True/False",data:"Data interpretation",match:"Matching & ordering",short:"Short answer"};
+const DIFFS=["Foundation","Finals","Challenge"];
+const LS="usabo-progress-v1";
+let progress={};
+try{progress=JSON.parse(localStorage.getItem(LS)||"{}")||{}}catch(e){progress={}}
+function save(){try{localStorage.setItem(LS,JSON.stringify(progress))}catch(e){}}
+const LSX="usabo-exam-v1";
+let examProg={};
+try{examProg=JSON.parse(localStorage.getItem(LSX)||"{}")||{}}catch(e){examProg={}}
+function saveX(){try{localStorage.setItem(LSX,JSON.stringify(examProg))}catch(e){}}
+
+const state={mode:"practice",f:{subtopic:"",format:"",difficulty:"",status:""},list:[],i:0,resp:{},shown:{},exam:null,examSize:25,onlyNew:true,xf:""};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function ask(msg,yes){const d=$("#ask");$("#ask-msg").textContent=msg;$("#ask-yes").onclick=()=>{d.close();yes()};$("#ask-no").onclick=()=>d.close();d.showModal();$("#ask-no").focus()}
+const kindOf=q=>q.kind||q.format;
+
+function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function seeded(arr,seed){const a=arr.slice();let x=seed||1;for(let i=a.length-1;i>0;i--){x=(Math.imul(x,1103515245)+12345)>>>0;const j=x%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+function initResp(q){
+  const k=kindOf(q);
+  if(k==="mcq")return null;
+  if(k==="multi")return [];
+  if(k==="short")return "";
+  if(k==="tf")return q.statements.map(()=>null);
+  if(k==="match")return q.pairs.map(()=>"");
+  if(k==="order"){let o=seeded(q.items.map((_,i)=>i),hash(q.id));if(o.every((v,i)=>v===i))o.reverse();return o}
+}
+function getResp(q,store){if(!(q.id in store))store[q.id]=initResp(q);return store[q.id]}
+function complete(q,r){
+  const k=kindOf(q);
+  if(k==="mcq")return r!==null&&r!==undefined;
+  if(k==="multi")return r.length>0;
+  if(k==="short")return String(r).trim()!=="";
+  if(k==="tf")return r.every(v=>v!==null);
+  if(k==="match")return r.every(v=>v!=="");
+  return true;
+}
+function score(q,r){
+  const k=kindOf(q);
+  if(k==="mcq")return r===q.answer?1:0;
+  if(k==="multi")return r.length===q.answers.length&&q.answers.every(v=>r.includes(v))?1:0;
+  if(k==="short"){const n=x=>String(x).toLowerCase().replace(/[^a-z0-9]+/g," ").trim(),a=n(r);return a&&q.accept.some(x=>{const b=n(x);return (" "+a+" ").includes(" "+b+" ")})?1:0}
+  if(k==="tf"){const c=r.filter((v,i)=>v===q.statements[i][1]).length;return c===4?1:c===3?0.6:c===2?0.2:0}
+  if(k==="match")return r.filter((v,i)=>v!==""&&+v===i).length/q.pairs.length;
+  if(k==="order")return r.filter((v,i)=>v===i).length/q.items.length;
+}
+function record(q,s){const p=progress[q.id]||{attempts:0,best:0};p.attempts++;p.last=s;p.best=Math.max(p.best,s);progress[q.id]=p}
+function recordX(q,s,answered){const p=examProg[q.id]||{attempts:0};p.attempts++;p.last=s;p.answered=answered;p.when=Date.now();examProg[q.id]=p}
+function examPool(){const fresh=state.list.filter(q=>!examProg[q.id]),seen=state.list.filter(q=>examProg[q.id]);return {fresh,seen}}
+
+/* ---------- filters ---------- */
+function fillSelect(id,opts,all){const el=$(id);el.innerHTML=`<option value="">${all}</option>`+opts.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join("")}
+function setupFilters(){
+  const subs=[...new Set(Q.map(q=>q.subtopic))];
+  fillSelect("#f-subtopic",subs.map(s=>[s,`${s} (${Q.filter(q=>q.subtopic===s).length})`]),"All subtopics");
+  fillSelect("#f-format",Object.entries(FORMATS),"All formats");
+  fillSelect("#f-difficulty",DIFFS.map(d=>[d,d]),"All levels");
+  ["subtopic","format","difficulty","status"].forEach(k=>{$("#f-"+k).addEventListener("change",e=>{state.f[k]=e.target.value;applyFilters();render()})});
+}
+function applyFilters(){
+  const f=state.f;
+  state.list=Q.filter(q=>(!f.subtopic||q.subtopic===f.subtopic)&&(!f.format||q.format===f.format)&&(!f.difficulty||q.difficulty===f.difficulty)&&
+    (!f.status||(f.status==="new"?!progress[q.id]:(progress[q.id]&&progress[q.id].last<1))));
+  state.i=Math.min(state.i,Math.max(0,state.list.length-1));
+}
+
+/* ---------- map + stats ---------- */
+function renderMap(){
+  $("#subtitle").textContent=`${Q.length} of 1,000 questions written so far. Your answers are saved in this browser.`;
+  $("#map").innerHTML=DOMAINS.map(([d,t])=>{
+    const qs=Q.filter(q=>q.domain===d);
+    let cells="";
+    for(let i=0;i<t;i++){
+      let c="cell";
+      if(i<qs.length){const p=progress[qs[i].id];c+=" w";if(p){c+=p.last>=1?" s3":p.last>=0.5?" s2":" s1"}}
+      cells+=`<div class="${c}"></div>`;
+    }
+    return `<div class="map-block"><h3>${esc(d)} <span>${qs.length}/${t}</span></h3><div class="cells">${cells}</div></div>`;
+  }).join("");
+}
+function renderStats(){
+  const tried=Q.filter(q=>progress[q.id]);
+  const avg=tried.length?tried.reduce((a,q)=>a+progress[q.id].last,0)/tried.length:0;
+  const subs=[...new Set(Q.map(q=>q.subtopic))];
+  let h=`<h2>Your progress</h2><div class="statrow"><span>Tried</span><b>${tried.length} / ${Q.length}</b></div><div class="statrow"><span>Average score</span><b>${Math.round(avg*100)}%</b></div>`;
+  h+=`<h3 class="xh">By category</h3>`;
+  DOMAINS.forEach(([d])=>{const all=Q.filter(q=>q.domain===d),qs=all.filter(q=>progress[q.id]);if(!all.length)return;const a=qs.length?qs.reduce((x,q)=>x+progress[q.id].last,0)/qs.length:0;
+    h+=`<div class="statrow" style="margin-top:8px"><span>${esc(d)} <small style="color:var(--muted)">${qs.length}/${all.length}</small></span><b>${qs.length?Math.round(a*100)+"%":"–"}</b></div><div class="bar"><span style="width:${Math.round(a*100)}%"></span></div>`});
+  h+=`<h3 class="xh">By subtopic</h3>`;
+  subs.forEach(s=>{const qs=Q.filter(q=>q.subtopic===s&&progress[q.id]);const a=qs.length?qs.reduce((x,q)=>x+progress[q.id].last,0)/qs.length:0;
+    h+=`<div class="statrow" style="margin-top:8px"><span>${esc(s)}</span><b>${qs.length?Math.round(a*100)+"%":"–"}</b></div><div class="bar"><span style="width:${Math.round(a*100)}%"></span></div>`});
+  h+=`<button class="reset" id="reset">Clear my progress</button>`;
+  $("#stats").innerHTML=h;
+  $("#reset").onclick=()=>ask("Clear all practice and timed exam history?",()=>{progress={};examProg={};save();saveX();state.resp={};state.shown={};applyFilters();render()});
+}
+
+/* ---------- charts ---------- */
+function niceStep(r){const p=Math.pow(10,Math.floor(Math.log10(r)));const n=r/p;return (n<1.5?1:n<3?2:n<7?5:10)*p}
+function ticks(a,b,n=5){const s=niceStep((b-a)/n||1);const out=[];for(let v=Math.floor(a/s)*s;v<=b+s*1e-9;v+=s)out.push(+v.toFixed(6));return out}
+const COLORS=["var(--hema)","var(--eosin)","var(--ok)"];
+function figureHTML(f){
+  if(f.type==="table")return `<figure><table class="ftable"><thead><tr>${f.head.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${f.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></figure>`;
+  const W=600,H=300,L=58,R=16,T=14,B=54,pw=W-L-R,ph=H-T-B;
+  let svg="";
+  if(f.type==="line"){
+    const xs=f.series.flatMap(s=>s.pts.map(p=>p[0])),ys=f.series.flatMap(s=>s.pts.map(p=>p[1]));
+    const xt=ticks(Math.min(...xs),Math.max(...xs)),yt=ticks(Math.min(...ys),Math.max(...ys));
+    const x0=xt[0],x1=xt[xt.length-1],y0=yt[0],y1=yt[yt.length-1];
+    const X=v=>L+(v-x0)/(x1-x0)*pw,Y=v=>T+ph-(v-y0)/(y1-y0)*ph;
+    yt.forEach(v=>{svg+=`<line class="grid" x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`});
+    xt.forEach(v=>{svg+=`<text x="${X(v)}" y="${T+ph+18}" text-anchor="middle">${v}</text>`});
+    if(y0<0&&y1>0)svg+=`<line class="axis" x1="${L}" x2="${W-R}" y1="${Y(0)}" y2="${Y(0)}" stroke-dasharray="3 3"/>`;
+    f.series.forEach((s,i)=>{svg+=`<polyline fill="none" stroke="${COLORS[i]}" stroke-width="2.4" stroke-linejoin="round" points="${s.pts.map(p=>X(p[0])+","+Y(p[1])).join(" ")}"/>`;
+      s.pts.forEach(p=>{svg+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3" fill="${COLORS[i]}"/>`})});
+  } else {
+    const vals=f.series.flatMap(s=>s.vals);const yt=ticks(Math.min(0,...vals),Math.max(...vals));
+    const y0=yt[0],y1=yt[yt.length-1],Y=v=>T+ph-(v-y0)/(y1-y0)*ph;
+    const n=f.labels.length,gw=pw/n,bw=Math.min(54,gw*0.6/f.series.length);
+    yt.forEach(v=>{svg+=`<line class="grid" x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`});
+    f.labels.forEach((lab,j)=>{const cx=L+gw*j+gw/2;
+      f.series.forEach((s,i)=>{const x=cx-(bw*f.series.length)/2+bw*i;svg+=`<rect x="${x}" y="${Y(Math.max(0,s.vals[j]))}" width="${bw-2}" height="${Math.abs(Y(s.vals[j])-Y(0))}" rx="3" fill="${COLORS[i]}"/><text class="lbl" x="${x+(bw-2)/2}" y="${Y(Math.max(0,s.vals[j]))-5}" text-anchor="middle">${s.vals[j]}</text>`});
+      const words=String(lab).split(", ");words.forEach((w,k)=>{svg+=`<text x="${cx}" y="${T+ph+17+k*13}" text-anchor="middle">${esc(w)}</text>`})});
+  }
+  svg+=`<line class="axis" x1="${L}" x2="${L}" y1="${T}" y2="${T+ph}"/><line class="axis" x1="${L}" x2="${W-R}" y1="${T+ph}" y2="${T+ph}"/>`;
+  svg+=`<text x="${L+pw/2}" y="${H-6}" text-anchor="middle">${esc(f.x)}</text><text transform="translate(14 ${T+ph/2}) rotate(-90)" text-anchor="middle">${esc(f.y)}</text>`;
+  const leg=f.series.length>1?`<div class="legend-c">${f.series.map((s,i)=>`<span><i style="background:${COLORS[i]}"></i>${esc(s.name)}</span>`).join("")}</div>`:"";
+  return `<figure><svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(f.y)} against ${esc(f.x)}">${svg}</svg>${leg}</figure>`;
+}
+
+/* ---------- question body ---------- */
+const UP='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3l5 6H3z" fill="currentColor"/></svg>';
+const DOWN='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13l5-6H3z" fill="currentColor"/></svg>';
+function bodyHTML(q,r,shown){
+  const k=kindOf(q);let h="";
+  if(q.figure)h+=figureHTML(q.figure);
+  if(k==="mcq"){
+    h+=`<div class="opts" role="radiogroup">`+q.options.map((o,i)=>{
+      let cls="opt";if(shown){if(i===q.answer)cls+=" correct";else if(i===r)cls+=" wrong"}
+      const why=shown&&q.why&&(i===q.answer||i===r)?`<span class="why">${esc(q.why[i])}</span>`:"";
+      return `<button class="${cls}" role="radio" aria-checked="${r===i}" data-act="mcq" data-v="${i}" ${shown?"disabled":""}><span class="k">${"ABCDE"[i]}</span><span>${esc(o)}${why}</span></button>`}).join("")+`</div>`;
+  } else if(k==="multi"){
+    h+=`<p class="hint">Select all that apply.</p><div class="opts" role="group">`+q.options.map((o,i)=>{const on=r.includes(i);let cls="opt";if(shown){if(q.answers.includes(i))cls+=" correct";else if(on)cls+=" wrong"}
+      return `<button class="${cls}" role="checkbox" aria-checked="${on}" data-act="multi" data-v="${i}" ${shown?"disabled":""}><span class="k sq">${"ABCDE"[i]}</span><span>${esc(o)}</span></button>`}).join("")+`</div>`;
+  } else if(k==="short"){
+    let cls="short",key="";if(shown){const ok=score(q,r)===1;cls+=ok?" correct":" wrong";key=`<div class="key ${ok?"ok":"bad"}">Answer: ${esc(q.accept[0])}</div>`}
+    h+=`<div class="${cls}"><input type="text" id="s-${q.id}" data-act="short" value="${esc(r)}" placeholder="Type your answer" autocomplete="off" spellcheck="false" aria-label="Your answer" ${shown?"disabled":""}>${key}</div>`;
+  } else if(k==="tf"){
+    h+=`<div class="tf">`+q.statements.map(([s,a],i)=>{
+      let cls="tfrow",key="";if(shown){const ok=r[i]===a;cls+=ok?" correct":" wrong";key=`<div class="key ${ok?"ok":"bad"}">${a?"True":"False"}${ok?"":" (your answer: "+(r[i]===null?"none":r[i]?"True":"False")+")"}</div>`}
+      return `<div class="${cls}"><span class="letter">${"ABCD"[i]}</span><div>${esc(s)}${key}</div><div class="seg" role="group" aria-label="Statement ${"ABCD"[i]}"><button data-act="tf" data-i="${i}" data-v="1" aria-pressed="${r[i]===true}" ${shown?"disabled":""}>True</button><button data-act="tf" data-i="${i}" data-v="0" aria-pressed="${r[i]===false}" ${shown?"disabled":""}>False</button></div></div>`}).join("")+`</div>`;
+  } else if(k==="match"){
+    const order=seeded(q.pairs.map((_,i)=>i),hash(q.id)+7);
+    h+=`<div class="tf">`+q.pairs.map(([l],i)=>{
+      let cls="mrow",key="";if(shown){const ok=+r[i]===i&&r[i]!=="";cls+=ok?" correct":" wrong";if(!ok)key=`<div class="key bad">Correct: ${esc(q.pairs[i][1])}</div>`}
+      return `<div class="${cls}"><label for="m-${q.id}-${i}"><b>${esc(l)}</b></label><div><select id="m-${q.id}-${i}" data-act="match" data-i="${i}" ${shown?"disabled":""}><option value="">Choose…</option>${order.map(j=>`<option value="${j}" ${String(r[i])===String(j)?"selected":""}>${esc(q.pairs[j][1])}</option>`).join("")}</select>${key}</div></div>`}).join("")+`</div>`;
+  } else if(k==="order"){
+    h+=`<div class="tf">`+r.map((idx,pos)=>{
+      let cls="orow",key="";if(shown){const ok=idx===pos;cls+=ok?" correct":" wrong";if(!ok)key=`<div class="key bad">Belongs in position ${idx+1}</div>`}
+      return `<div class="${cls}"><span class="pos">${pos+1}</span><div>${esc(q.items[idx])}${key}</div><div class="mv"><button data-act="up" data-i="${pos}" aria-label="Move up" ${shown||pos===0?"disabled":""}>${UP}</button><button data-act="down" data-i="${pos}" aria-label="Move down" ${shown||pos===r.length-1?"disabled":""}>${DOWN}</button></div></div>`}).join("")+`</div>`;
+  }
+  return h;
+}
+function feedbackHTML(q,r){
+  const s=score(q,r),pct=Math.round(s*100);
+  const k=kindOf(q);let label=pct===100?"Full marks":pct===0?"No marks":`${pct}% credit`;
+  if(k==="tf"){const c=r.filter((v,i)=>v===q.statements[i][1]).length;label+=` (${c} of 4 statements right)`}
+  return `<div class="feedback"><p class="score ${pct===100?"full":pct===0?"none":""}">${label}</p>${q.explanation?`<p>${esc(q.explanation)}</p>`:""}<p class="ref">${esc(q.ref)}</p></div>`;
+}
+function metaHTML(q,label){return `<div class="qmeta"><span class="num">${label}</span><span class="tag">${esc(FORMATS[q.format])}</span><span class="tag d-${q.difficulty}">${q.difficulty}</span><span>${esc(q.subtopic)}</span><span>${q.id}</span></div>`}
+
+/* ---------- practice ---------- */
+function renderPractice(){
+  const v=$("#view");
+  if(!state.list.length){v.innerHTML=`<div class="card empty">No questions match these filters. Change a filter on the left to see more.</div>`;return}
+  const q=state.list[state.i],r=getResp(q,state.resp),shown=!!state.shown[q.id];
+  v.innerHTML=`<div class="card">${metaHTML(q,`Question ${state.i+1} of ${state.list.length}`)}<p class="stem">${esc(q.stem)}</p>${bodyHTML(q,r,shown)}${shown?feedbackHTML(q,r):""}
+  <div class="actions"><button class="btn" id="prev" ${state.i===0?"disabled":""}>Previous</button><div class="spacer"></div>
+  ${shown?`<button class="btn" id="retry">Try again</button>`:`<button class="btn primary" id="check" ${complete(q,r)?"":"disabled"}>Check answer</button>`}
+  <button class="btn ${shown?"primary":""}" id="next" ${state.i>=state.list.length-1?"disabled":""}>Next</button></div></div>`;
+  bindBody(q,r,state.resp,renderPractice);
+  $("#prev").onclick=()=>{state.i--;renderPractice();scrollTop()};
+  $("#next").onclick=()=>{state.i++;renderPractice();scrollTop()};
+  if($("#check"))$("#check").onclick=()=>{state.shown[q.id]=true;record(q,score(q,getResp(q,state.resp)));save();renderMap();renderStats();renderPractice()};
+  if($("#retry"))$("#retry").onclick=()=>{delete state.shown[q.id];state.resp[q.id]=initResp(q);renderPractice()};
+}
+function scrollTop(){const m=document.querySelector("main");if(m.getBoundingClientRect().top<0)m.scrollIntoView({block:"start"})}
+function bindBody(q,r,store,rerender){
+  document.querySelectorAll("#view [data-act]").forEach(el=>{
+    const a=el.dataset.act,i=+el.dataset.i;
+    if(a==="match"){el.onchange=()=>{r[i]=el.value;rerender()};return}
+    if(a==="short"){el.oninput=()=>{store[q.id]=el.value;const c=$("#check");if(c)c.disabled=!complete(q,el.value)};el.onchange=()=>{if(!$("#check"))rerender()};el.onkeydown=e=>{if(e.key==="Enter"){const c=$("#check");if(c&&!c.disabled)c.click()}};return}
+    el.onclick=()=>{
+      if(a==="mcq")store[q.id]=+el.dataset.v;
+      if(a==="multi"){const v=+el.dataset.v,j=r.indexOf(v);j<0?r.push(v):r.splice(j,1)}
+      if(a==="tf")r[i]=el.dataset.v==="1";
+      if(a==="up"&&i>0)[r[i-1],r[i]]=[r[i],r[i-1]];
+      if(a==="down"&&i<r.length-1)[r[i+1],r[i]]=[r[i],r[i+1]];
+      rerender();
+      if(a==="up"||a==="down"){const t=document.querySelector(`#view [data-act="${a}"][data-i="${a==="up"?i-1:i+1}"]`);if(t&&!t.disabled)t.focus()}
+    };
+  });
+}
+
+/* ---------- exam ---------- */
+let tick=null;
+function renderExam(){
+  const v=$("#view"),ex=state.exam;
+  if(!ex){
+    const n=state.list.length,sizes=[10,25,50].filter(s=>s<=n);if(!sizes.includes(state.examSize))state.examSize=sizes[sizes.length-1]||n;
+    const {fresh,seen}=examPool();
+    const examTotal=Q.filter(q=>q.exam!==false).length;
+    const seenAll=Q.filter(q=>examProg[q.id]&&q.exam!==false).length;
+    const clip=t=>t.length>90?t.slice(0,90)+"…":t;
+    const tbl=body=>`<div class="xlist"><table><thead><tr><th>ID</th><th>Subtopic</th><th>Question</th><th>Status</th></tr></thead><tbody>${body}</tbody></table></div>`;
+    const exSeen=Q.filter(q=>examProg[q.id]),prSeen=Q.filter(q=>progress[q.id]),exNew=Q.filter(q=>!examProg[q.id]);
+    const exRow=q=>{const p=examProg[q.id]||{};
+      const st=p.attempts===undefined?'<span class="xs none">Not seen</span>':p.answered?`<span class="xs ans">Answered, ${Math.round(p.last*100)}%</span>`:'<span class="xs part">Seen, not answered</span>';
+      return `<tr><td>${esc(q.id)}</td><td>${esc(q.subtopic)}</td><td class="stemcell">${esc(clip(q.stem))}</td><td>${st}</td></tr>`};
+    const prRow=q=>{const p=progress[q.id];
+      return `<tr><td>${esc(q.id)}</td><td>${esc(q.subtopic)}</td><td class="stemcell">${esc(clip(q.stem))}</td><td><span class="xs ${p.last>=1?"ans":"part"}">${Math.round(p.last*100)}%, ${p.attempts} attempt${p.attempts>1?"s":""}</span></td></tr>`};
+    const sections=state.xf==="new"
+      ?`<h3 class="xh">Not seen in timed exam (${exNew.length})</h3>${tbl(exNew.map(exRow).join(""))}`
+      :`<h3 class="xh">Seen in practice (${prSeen.length})</h3>${prSeen.length?tbl(prSeen.map(prRow).join("")):'<p class="hint">None yet.</p>'}
+      <h3 class="xh">Seen in timed exam (${exSeen.length})</h3>${exSeen.length?tbl(exSeen.map(exRow).join("")):'<p class="hint">None yet.</p>'}`;
+    const short=state.onlyNew&&fresh.length<state.examSize&&seen.length>0?` Not enough unseen questions for ${state.examSize}, so the rest will be the oldest repeats.`:"";
+    v.innerHTML=`<div class="card setup"><h2 style="margin-top:0;font-family:var(--serif);font-weight:500">Timed exam</h2>
+    <p>Questions are drawn at random from the current filters. You get 90 seconds per question, answers are revealed only when you submit, and True/False items use IBO partial credit.</p>
+    <label class="xopt"><input type="checkbox" id="onlynew" ${state.onlyNew?"checked":""}> Only questions I haven't seen in a timed exam</label>
+    <p class="hint">${fresh.length} not yet seen and ${seen.length} seen before, within the current filters.${short}</p>
+    <div class="row" role="group" aria-label="Number of questions">${(sizes.length?sizes:[n]).map(s=>`<button class="choice" data-n="${s}" aria-pressed="${s===state.examSize}">${s} questions</button>`).join("")}</div>
+    <button class="btn primary" id="start" ${n?"":"disabled"}>Start exam</button></div>
+    <div class="card setup"><h2 style="margin-top:0;font-family:var(--serif);font-weight:500">Question history</h2>
+    <p class="hint">Timed exam: ${seenAll} of ${examTotal} seen. Practice answers are tracked separately from exam answers.</p>
+    <label class="xopt">Show <select id="xf"><option value="">Seen, by practice and exam</option><option value="new">Not seen in timed exam</option></select></label>
+    ${sections}</div>`;
+    v.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{state.examSize=+b.dataset.n;renderExam()});
+    $("#onlynew").onchange=e=>{state.onlyNew=e.target.checked;renderExam()};
+    $("#xf").value=state.xf;$("#xf").onchange=e=>{state.xf=e.target.value;renderExam()};
+    $("#start").onclick=()=>{const want=state.examSize,seed=Date.now()%2147483647;let ids;
+      if(state.onlyNew){const f=seeded(fresh.map(q=>q.id),seed);const old=seen.slice().sort((a,b)=>examProg[a.id].when-examProg[b.id].when).map(q=>q.id);ids=f.concat(old).slice(0,want)}
+      else ids=seeded(state.list.map(q=>q.id),seed).slice(0,want);
+      state.exam={ids,i:0,resp:{},end:Date.now()+ids.length*90000,done:false};startTick();renderExam()};
+    return;
+  }
+  const qs=ex.ids.map(id=>Q.find(q=>q.id===id)),q=qs[ex.i],r=getResp(q,ex.resp);
+  const pal=qs.map((qq,j)=>{let c="";if(ex.done){const s=exScore(qq);c=s===1?"r1":s===0?"r0":"rh"}else if(complete(qq,getResp(qq,ex.resp))&&kindOf(qq)!=="order")c="done";else if(kindOf(qq)==="order"&&ex.touched&&ex.touched[qq.id])c="done";
+    return `<button class="${c} ${j===ex.i?"cur":""}" data-j="${j}" aria-label="Question ${j+1}">${j+1}</button>`}).join("");
+  let result="";
+  if(ex.done){
+    const tot=qs.reduce((a,qq)=>a+exScore(qq),0);
+    const subs={};qs.forEach(qq=>{const s=subs[qq.subtopic]||(subs[qq.subtopic]={n:0,p:0});s.n++;s.p+=exScore(qq)});
+    const fm={};qs.forEach(qq=>{const s=fm[qq.format]||(fm[qq.format]={n:0,p:0});s.n++;s.p+=exScore(qq)});
+    result=`<div class="card result" style="margin-bottom:16px"><h2>${(+tot.toFixed(1))} / ${qs.length} points (${Math.round(tot/qs.length*100)}%)</h2><p style="color:var(--muted);margin:0">Review each question below; green is full marks, red is none.</p>
+    <table><thead><tr><th>Subtopic</th><th>Questions</th><th>Score</th></tr></thead><tbody>${Object.entries(subs).map(([k,s])=>`<tr><td>${esc(k)}</td><td>${s.n}</td><td>${Math.round(s.p/s.n*100)}%</td></tr>`).join("")}</tbody></table>
+    <table><thead><tr><th>Format</th><th>Questions</th><th>Score</th></tr></thead><tbody>${Object.entries(fm).map(([k,s])=>`<tr><td>${esc(FORMATS[k])}</td><td>${s.n}</td><td>${Math.round(s.p/s.n*100)}%</td></tr>`).join("")}</tbody></table>
+    <button class="btn" id="newexam">Start a new exam</button></div>`;
+  }
+  v.innerHTML=`${result}<div class="card"><div class="examhead"><span class="timer" id="timer"></span>${ex.done?"":`<button class="btn primary" id="submit">Submit exam</button>`}</div>
+  <div class="palette">${pal}</div>${metaHTML(q,`Question ${ex.i+1} of ${qs.length}`)}<p class="stem">${esc(q.stem)}</p>${bodyHTML(q,r,ex.done)}${ex.done?feedbackHTML(q,r):""}
+  <div class="actions"><button class="btn" id="prev" ${ex.i===0?"disabled":""}>Previous</button><div class="spacer"></div><button class="btn" id="next" ${ex.i>=qs.length-1?"disabled":""}>Next</button></div></div>`;
+  updateTimer();
+  if(!ex.done)bindBody(q,r,ex.resp,()=>{if(kindOf(q)==="order"){ex.touched=ex.touched||{};ex.touched[q.id]=true}renderExam()});
+  v.querySelectorAll(".palette button").forEach(b=>b.onclick=()=>{ex.i=+b.dataset.j;renderExam()});
+  $("#prev").onclick=()=>{ex.i--;renderExam()};$("#next").onclick=()=>{ex.i++;renderExam()};
+  if($("#submit"))$("#submit").onclick=()=>{const left=qs.filter(qq=>kindOf(qq)==="order"?!(ex.touched&&ex.touched[qq.id]):!complete(qq,getResp(qq,ex.resp))).length;if(left)ask(`${left} question${left>1?"s are":" is"} unanswered. Submit anyway?`,finishExam);else finishExam()};
+  if($("#newexam"))$("#newexam").onclick=()=>{state.exam=null;renderExam()};
+}
+function exScore(q){const ex=state.exam;if(kindOf(q)==="order"&&!(ex.touched&&ex.touched[q.id]))return 0;return score(q,getResp(q,ex.resp))}
+function finishExam(){const ex=state.exam;if(!ex||ex.done)return;ex.done=true;clearInterval(tick);
+  ex.ids.forEach(id=>{const q=Q.find(x=>x.id===id);const ans=kindOf(q)==="order"?!!(ex.touched&&ex.touched[q.id]):complete(q,getResp(q,ex.resp));recordX(q,exScore(q),ans)});saveX();ex.i=0;render();if(state.mode==="exam")scrollTop()}
+function startTick(){clearInterval(tick);tick=setInterval(()=>{updateTimer();if(state.exam&&!state.exam.done&&Date.now()>=state.exam.end)finishExam()},1000)}
+function updateTimer(){const t=$("#timer"),ex=state.exam;if(!t||!ex)return;if(ex.done){t.textContent="Exam submitted";t.classList.remove("low");return}
+  const s=Math.max(0,Math.round((ex.end-Date.now())/1000));t.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")} left`;t.classList.toggle("low",s<60)}
+
+/* ---------- mode + boot ---------- */
+function setMode(m){state.mode=m;$("#m-practice").setAttribute("aria-pressed",m==="practice");$("#m-exam").setAttribute("aria-pressed",m==="exam");render()}
+function render(){renderMap();renderStats();state.mode==="practice"?renderPractice():renderExam()}
+$("#m-practice").onclick=()=>setMode("practice");
+$("#m-exam").onclick=()=>setMode("exam");
+setupFilters();applyFilters();render();
+</script></body></html>
