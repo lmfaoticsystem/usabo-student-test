@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#1e3a5f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="USABO">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>USABO question bank</title>
@@ -485,4 +490,5 @@ function render(){renderMap();renderStats();state.mode==="practice"?renderPracti
 $("#m-practice").onclick=()=>setMode("practice");
 $("#m-exam").onclick=()=>setMode("exam");
 setupFilters();applyFilters();render();
-</script></body></html>
+</script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}</script>
+</body></html>
