@@ -324,7 +324,7 @@ function applyFilters(){
 
 /* ---------- map + stats ---------- */
 function renderMap(){
-  $("#subtitle").textContent=`${Q.length} of 1,000 questions written so far. Your answers are saved in this browser.`;
+  {const cats=DOMAINS.filter(([d])=>Q.some(q=>q.domain===d)).length;$("#subtitle").textContent=`${Q.length} biology practice questions across ${cats} categories, for practice mode or timed exams. Your answers are saved in this browser.`;}
   $("#map").innerHTML=DOMAINS.map(([d,t])=>{
     const qs=Q.filter(q=>q.domain===d);
     let cells="";
