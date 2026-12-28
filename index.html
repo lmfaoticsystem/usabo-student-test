@@ -173,6 +173,51 @@ figure svg.chart{display:block;width:100%;max-width:600px;height:auto}
 .stemcell{color:var(--muted)}
 .xh{font-family:var(--serif);font-weight:500;margin:14px 0 4px}
 .xs{font-weight:600}.xs.none{color:var(--muted)}.xs.ans{color:var(--ok)}.xs.part{color:var(--eosin)}
+/* ---- polish ---- */
+body{background:linear-gradient(180deg,color-mix(in srgb,var(--hema) 10%,var(--bg)) 0,var(--bg) 340px) fixed;min-height:100vh}
+header{padding-top:6px}
+header h1{font-size:2.4rem;color:var(--hema)}
+header p{font-size:1rem}
+.card,aside{box-shadow:0 1px 2px rgba(34,32,74,.06),0 10px 28px -14px rgba(34,32,74,.22)}
+aside{position:sticky;top:16px}
+.modes{box-shadow:0 1px 2px rgba(34,32,74,.06)}
+.modes button{transition:background .15s,color .15s}
+.modes button:not([aria-pressed="true"]):hover{background:var(--hema-soft);color:var(--ink)}
+.btn{transition:transform .08s,background .15s,border-color .15s}
+.btn:not(:disabled):hover{border-color:var(--hema);transform:translateY(-1px)}
+.btn.primary:not(:disabled):hover{background:color-mix(in srgb,var(--hema) 85%,#000)}
+.btn:not(:disabled):active{transform:none}
+.opt{transition:border-color .15s,background .15s}
+.opt:not(:disabled):hover{border-color:var(--hema);background:var(--hema-soft)}
+.choice{transition:border-color .15s,background .15s}
+.choice:hover{border-color:var(--hema)}
+.stem{font-size:1.28rem}
+.qmeta .tag{font-size:.75rem;letter-spacing:.02em}
+.stats h2,.map-block h3{text-transform:uppercase;letter-spacing:.08em;font-size:.7rem}
+.feedback{background:var(--hema-soft);border-radius:10px;padding:14px 16px;border-left:4px solid var(--hema)}
+.palette button{transition:transform .08s}
+.palette button:not(:disabled):hover{transform:translateY(-1px)}
+.xlist tbody tr:hover{background:var(--hema-soft)}
+@media (max-width:860px){
+  .layout{grid-template-columns:1fr}
+  aside{position:static}
+  .wrap{padding:20px 14px 48px}
+  header h1{font-size:1.9rem}
+  .card{padding:20px 18px}
+}
+.home .hometitle{font-family:var(--serif);font-weight:500;font-size:1.9rem;color:var(--text-accent);margin:0 0 4px}
+.homesub{color:var(--text-secondary);margin:0 0 16px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 18px}
+.metric{background:var(--bg-neutral);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:2px}
+.metric span{font-size:.8rem;color:var(--text-secondary)}
+.metric b{font-size:1.4rem;font-weight:500}
+.modecards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:0 0 22px}
+.modecard{border:0.5px solid var(--border);border-radius:12px;padding:16px}
+.modecard h3{font-size:1.05rem;font-weight:500;margin:0 0 6px}
+.modecard p{color:var(--text-secondary);font-size:.9rem;margin:0 0 14px}
+.cat{margin:0 0 10px}
+.catrow{display:flex;justify-content:space-between;font-size:.85rem}
+.catn{color:var(--text-secondary)}
 </style>
 </head>
 <body>
@@ -197,7 +242,8 @@ figure svg.chart{display:block;width:100%;max-width:600px;height:auto}
 </aside>
 <main>
   <div class="modes" role="group" aria-label="Mode">
-    <button id="m-practice" aria-pressed="true">Practice</button>
+    <button id="m-home" aria-pressed="true">Home</button>
+    <button id="m-practice" aria-pressed="false">Practice</button>
     <button id="m-exam" aria-pressed="false">Timed exam</button>
   </div>
   <div id="view"></div>
@@ -220,7 +266,7 @@ let examProg={};
 try{examProg=JSON.parse(localStorage.getItem(LSX)||"{}")||{}}catch(e){examProg={}}
 function saveX(){try{localStorage.setItem(LSX,JSON.stringify(examProg))}catch(e){}}
 
-const state={mode:"practice",f:{subtopic:"",format:"",difficulty:"",status:""},list:[],i:0,resp:{},shown:{},exam:null,examSize:25,onlyNew:true,xf:""};
+const state={mode:"home",f:{subtopic:"",format:"",difficulty:"",status:""},list:[],i:0,resp:{},shown:{},exam:null,examSize:25,onlyNew:true,xf:""};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function ask(msg,yes){const d=$("#ask");$("#ask-msg").textContent=msg;$("#ask-yes").onclick=()=>{d.close();yes()};$("#ask-no").onclick=()=>d.close();d.showModal();$("#ask-no").focus()}
@@ -484,9 +530,38 @@ function startTick(){clearInterval(tick);tick=setInterval(()=>{updateTimer();if(
 function updateTimer(){const t=$("#timer"),ex=state.exam;if(!t||!ex)return;if(ex.done){t.textContent="Exam submitted";t.classList.remove("low");return}
   const s=Math.max(0,Math.round((ex.end-Date.now())/1000));t.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")} left`;t.classList.toggle("low",s<60)}
 
+/* ---------- home ---------- */
+function renderHome(){
+  const v=$("#view");
+  const tried=Q.filter(q=>progress[q.id]);
+  const avg=tried.length?tried.reduce((a,q)=>a+progress[q.id].last,0)/tried.length:0;
+  const seenX=Q.filter(q=>examProg[q.id]).length;
+  const cats=DOMAINS.filter(([d])=>Q.some(q=>q.domain===d)).map(([d])=>{
+    const all=Q.filter(q=>q.domain===d),t=all.filter(q=>progress[q.id]);
+    const a=t.length?t.reduce((x,q)=>x+progress[q.id].last,0)/t.length:0;
+    return `<div class="cat"><div class="catrow"><span>${esc(d)}</span><span class="catn">${t.length} / ${all.length}</span></div><div class="bar"><span style="width:${Math.round(a*100)}%"></span></div></div>`}).join("");
+  v.innerHTML=`<div class="card home">
+    <h2 class="hometitle">USABO practice</h2>
+    <p class="homesub">Practice questions from the sets you have been given. Your answers are saved in this browser.</p>
+    <div class="metrics">
+      <div class="metric"><span>Answered</span><b>${tried.length} / ${Q.length}</b></div>
+      <div class="metric"><span>Average score</span><b>${tried.length?Math.round(avg*100)+"%":"–"}</b></div>
+      <div class="metric"><span>Seen in exams</span><b>${seenX}</b></div>
+    </div>
+    <div class="modecards">
+      <div class="modecard"><h3>Practice</h3><p>Go question by question and check each answer with its explanation.</p><button class="btn primary" id="go-practice">Start practicing</button></div>
+      <div class="modecard"><h3>Timed exam</h3><p>90 seconds per question. Answers are revealed only when you submit. By default, questions you have not seen come first.</p><button class="btn" id="go-exam">Start an exam</button></div>
+    </div>
+    <h3 class="xh">By category</h3>${cats}
+  </div>`;
+  $("#go-practice").onclick=()=>setMode("practice");
+  $("#go-exam").onclick=()=>setMode("exam");
+}
+
 /* ---------- mode + boot ---------- */
-function setMode(m){state.mode=m;$("#m-practice").setAttribute("aria-pressed",m==="practice");$("#m-exam").setAttribute("aria-pressed",m==="exam");render()}
-function render(){renderMap();renderStats();state.mode==="practice"?renderPractice():renderExam()}
+function setMode(m){state.mode=m;["home","practice","exam"].forEach(k=>$("#m-"+k).setAttribute("aria-pressed",m===k));render()}
+function render(){renderMap();renderStats();state.mode==="home"?renderHome():state.mode==="practice"?renderPractice():renderExam()}
+$("#m-home").onclick=()=>setMode("home");
 $("#m-practice").onclick=()=>setMode("practice");
 $("#m-exam").onclick=()=>setMode("exam");
 setupFilters();applyFilters();render();
