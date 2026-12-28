@@ -218,6 +218,9 @@ aside{position:sticky;top:16px}
 .cat{margin:0 0 10px}
 .catrow{display:flex;justify-content:space-between;font-size:.85rem}
 .catn{color:var(--text-secondary)}
+.prac-ctrl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px;font-size:.9rem}
+.prac-ctrl label,.xopt{display:flex;gap:8px;align-items:center}
+.numin{width:96px;padding:7px 9px;border:0.5px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit}
 </style>
 </head>
 <body>
@@ -266,7 +269,7 @@ let examProg={};
 try{examProg=JSON.parse(localStorage.getItem(LSX)||"{}")||{}}catch(e){examProg={}}
 function saveX(){try{localStorage.setItem(LSX,JSON.stringify(examProg))}catch(e){}}
 
-const state={mode:"home",f:{subtopic:"",format:"",difficulty:"",status:""},list:[],i:0,resp:{},shown:{},exam:null,examSize:25,onlyNew:true,xf:""};
+const state={mode:"home",f:{subtopic:"",format:"",difficulty:"",status:""},list:[],i:0,resp:{},shown:{},exam:null,examSize:25,onlyNew:true,xf:"",pracN:0,pracSeed:1,base:[]};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function ask(msg,yes){const d=$("#ask");$("#ask-msg").textContent=msg;$("#ask-yes").onclick=()=>{d.close();yes()};$("#ask-no").onclick=()=>d.close();d.showModal();$("#ask-no").focus()}
@@ -304,7 +307,7 @@ function score(q,r){
 }
 function record(q,s){const p=progress[q.id]||{attempts:0,best:0};p.attempts++;p.last=s;p.best=Math.max(p.best,s);progress[q.id]=p}
 function recordX(q,s,answered){const p=examProg[q.id]||{attempts:0};p.attempts++;p.last=s;p.answered=answered;p.when=Date.now();examProg[q.id]=p}
-function examPool(){const fresh=state.list.filter(q=>!examProg[q.id]),seen=state.list.filter(q=>examProg[q.id]);return {fresh,seen}}
+function examPool(){const fresh=state.base.filter(q=>!examProg[q.id]),seen=state.base.filter(q=>examProg[q.id]);return {fresh,seen}}
 
 /* ---------- filters ---------- */
 function fillSelect(id,opts,all){const el=$(id);el.innerHTML=`<option value="">${all}</option>`+opts.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join("")}
@@ -317,8 +320,11 @@ function setupFilters(){
 }
 function applyFilters(){
   const f=state.f;
-  state.list=Q.filter(q=>(!f.subtopic||q.subtopic===f.subtopic)&&(!f.format||q.format===f.format)&&(!f.difficulty||q.difficulty===f.difficulty)&&
+  state.base=Q.filter(q=>(!f.subtopic||q.subtopic===f.subtopic)&&(!f.format||q.format===f.format)&&(!f.difficulty||q.difficulty===f.difficulty)&&
     (!f.status||(f.status==="new"?!progress[q.id]:(progress[q.id]&&progress[q.id].last<1))));
+  let L=state.base;
+  if(state.pracN>0&&state.pracN<L.length)L=seeded(L,state.pracSeed||1).slice(0,state.pracN);
+  state.list=L;
   state.i=Math.min(state.i,Math.max(0,state.list.length-1));
 }
 
@@ -431,7 +437,8 @@ function renderPractice(){
   const v=$("#view");
   if(!state.list.length){v.innerHTML=`<div class="card empty">No questions match these filters. Change a filter on the left to see more.</div>`;return}
   const q=state.list[state.i],r=getResp(q,state.resp),shown=!!state.shown[q.id];
-  v.innerHTML=`<div class="card">${metaHTML(q,`Question ${state.i+1} of ${state.list.length}`)}<p class="stem">${esc(q.stem)}</p>${bodyHTML(q,r,shown)}${shown?feedbackHTML(q,r):""}
+  const ctrl=`<div class="prac-ctrl"><label>Questions <input class="numin" type="number" id="pn" min="1" max="${state.base.length}" value="${state.pracN||state.base.length}"></label><button class="btn" id="pshuffle">Shuffle</button><span class="hint" style="margin:0">of ${state.base.length} matching</span></div>`;
+  v.innerHTML=ctrl+`<div class="card">${metaHTML(q,`Question ${state.i+1} of ${state.list.length}`)}<p class="stem">${esc(q.stem)}</p>${bodyHTML(q,r,shown)}${shown?feedbackHTML(q,r):""}
   <div class="actions"><button class="btn" id="prev" ${state.i===0?"disabled":""}>Previous</button><div class="spacer"></div>
   ${shown?`<button class="btn" id="retry">Try again</button>`:`<button class="btn primary" id="check" ${complete(q,r)?"":"disabled"}>Check answer</button>`}
   <button class="btn ${shown?"primary":""}" id="next" ${state.i>=state.list.length-1?"disabled":""}>Next</button></div></div>`;
@@ -440,6 +447,8 @@ function renderPractice(){
   $("#next").onclick=()=>{state.i++;renderPractice();scrollTop()};
   if($("#check"))$("#check").onclick=()=>{state.shown[q.id]=true;record(q,score(q,getResp(q,state.resp)));save();renderMap();renderStats();renderPractice()};
   if($("#retry"))$("#retry").onclick=()=>{delete state.shown[q.id];state.resp[q.id]=initResp(q);renderPractice()};
+  $("#pn").onchange=e=>{state.pracN=Math.max(1,Math.min(+e.target.value||1,state.base.length));state.pracSeed=Date.now()%2147483647;state.i=0;applyFilters();render()};
+  $("#pshuffle").onclick=()=>{state.pracSeed=Date.now()%2147483647;state.i=0;applyFilters();render()};
 }
 function scrollTop(){const m=document.querySelector("main");if(m.getBoundingClientRect().top<0)m.scrollIntoView({block:"start"})}
 function bindBody(q,r,store,rerender){
@@ -464,7 +473,7 @@ let tick=null;
 function renderExam(){
   const v=$("#view"),ex=state.exam;
   if(!ex){
-    const n=state.list.length,sizes=[10,25,50].filter(s=>s<=n);if(!sizes.includes(state.examSize))state.examSize=sizes[sizes.length-1]||n;
+    const n=state.base.length;state.examSize=Math.max(1,Math.min(state.examSize,n));const sizes=[10,25,50].filter(s=>s<=n);
     const {fresh,seen}=examPool();
     const examTotal=Q.filter(q=>q.exam!==false).length;
     const seenAll=Q.filter(q=>examProg[q.id]&&q.exam!==false).length;
@@ -486,6 +495,7 @@ function renderExam(){
     <label class="xopt"><input type="checkbox" id="onlynew" ${state.onlyNew?"checked":""}> Only questions I haven't seen in a timed exam</label>
     <p class="hint">${fresh.length} not yet seen and ${seen.length} seen before, within the current filters.${short}</p>
     <div class="row" role="group" aria-label="Number of questions">${(sizes.length?sizes:[n]).map(s=>`<button class="choice" data-n="${s}" aria-pressed="${s===state.examSize}">${s} questions</button>`).join("")}</div>
+    <label class="xopt">Number of questions <input class="numin" type="number" id="xn" min="1" max="${n}" value="${state.examSize}"></label>
     <button class="btn primary" id="start" ${n?"":"disabled"}>Start exam</button></div>
     <div class="card setup"><h2 style="margin-top:0;font-family:var(--serif);font-weight:500">Question history</h2>
     <p class="hint">Timed exam: ${seenAll} of ${examTotal} seen. Practice answers are tracked separately from exam answers.</p>
@@ -493,10 +503,11 @@ function renderExam(){
     ${sections}</div>`;
     v.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{state.examSize=+b.dataset.n;renderExam()});
     $("#onlynew").onchange=e=>{state.onlyNew=e.target.checked;renderExam()};
+    $("#xn").onchange=e=>{state.examSize=Math.max(1,Math.min(+e.target.value||1,n));renderExam()};
     $("#xf").value=state.xf;$("#xf").onchange=e=>{state.xf=e.target.value;renderExam()};
     $("#start").onclick=()=>{const want=state.examSize,seed=Date.now()%2147483647;let ids;
       if(state.onlyNew){const f=seeded(fresh.map(q=>q.id),seed);const old=seen.slice().sort((a,b)=>examProg[a.id].when-examProg[b.id].when).map(q=>q.id);ids=f.concat(old).slice(0,want)}
-      else ids=seeded(state.list.map(q=>q.id),seed).slice(0,want);
+      else ids=seeded(state.base.map(q=>q.id),seed).slice(0,want);
       state.exam={ids,i:0,resp:{},end:Date.now()+ids.length*90000,done:false};startTick();renderExam()};
     return;
   }
