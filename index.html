@@ -221,6 +221,8 @@ aside{position:sticky;top:16px}
 .prac-ctrl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px;font-size:.9rem}
 .prac-ctrl label,.xopt{display:flex;gap:8px;align-items:center}
 .numin{width:96px;padding:7px 9px;border:0.5px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit}
+.topicsplit{max-width:460px;margin:0 0 16px}
+.topicsplit .statrow{padding:6px 0;border-bottom:0.5px solid var(--line)}
 </style>
 </head>
 <body>
@@ -352,9 +354,6 @@ function renderExamStats(){
   const pool=Q.filter(q=>q.reserved),seen=pool.filter(q=>examProg[q.id]);
   const avg=seen.length?seen.reduce((a,q)=>a+examProg[q.id].last,0)/seen.length:0;
   let h=`<h2>Timed exam questions</h2><div class="statrow"><span>In exam pool</span><b>${pool.length}</b></div><div class="statrow"><span>Seen in an exam</span><b>${seen.length} / ${pool.length}</b></div><div class="statrow"><span>Not seen</span><b>${pool.length-seen.length}</b></div><div class="statrow"><span>Average score</span><b>${seen.length?Math.round(avg*100)+"%":"–"}</b></div>`;
-  h+=`<h3 class="xh">By category</h3>`;
-  DOMAINS.forEach(([d])=>{const all=pool.filter(q=>q.domain===d);if(!all.length)return;const t=all.filter(q=>examProg[q.id]);const a=t.length?t.reduce((x,q)=>x+examProg[q.id].last,0)/t.length:0;
-    h+=`<div class="statrow" style="margin-top:8px"><span>${esc(d)} <small style="color:var(--muted)">${t.length}/${all.length}</small></span><b>${t.length?Math.round(a*100)+"%":"–"}</b></div><div class="bar"><span style="width:${Math.round(a*100)}%"></span></div>`});
   h+=`<button class="reset" id="reset">Clear my progress</button>`;
   $("#stats").innerHTML=h;
   $("#reset").onclick=()=>ask("Clear all practice and timed exam history?",()=>{progress={};examProg={};save();saveX();state.resp={};state.shown={};applyFilters();render()});
@@ -493,6 +492,7 @@ function renderExam(){
   if(!ex){
     const n=state.ebase.length;state.examSize=Math.max(1,Math.min(state.examSize,n));const sizes=[10,25,50].filter(s=>s<=n);
     const {fresh,seen}=examPool();
+    const topics=DOMAINS.filter(([d])=>Q.some(q=>q.reserved&&q.domain===d)).map(([d])=>{const all=Q.filter(q=>q.reserved&&q.domain===d),t=all.filter(q=>examProg[q.id]);return `<div class="statrow"><span>${esc(d)}</span><span>${all.length} questions, ${t.length} seen</span></div>`}).join("");
     const examTotal=Q.filter(q=>q.reserved).length;
     const seenAll=Q.filter(q=>examProg[q.id]&&q.reserved).length;
     const clip=t=>t.length>90?t.slice(0,90)+"…":t;
@@ -514,6 +514,7 @@ function renderExam(){
     <p class="hint">${fresh.length} not yet seen and ${seen.length} seen before, within the current filters.${short}</p>
     <div class="row" role="group" aria-label="Number of questions">${(sizes.length?sizes:[n]).map(s=>`<button class="choice" data-n="${s}" aria-pressed="${s===state.examSize}">${s} questions</button>`).join("")}</div>
     <label class="xopt">Number of questions <input class="numin" type="number" id="xn" min="1" max="${n}" value="${state.examSize}"></label>
+    <div class="topicsplit"><h3 class="xh">Exam questions by topic</h3>${topics}</div>
     <button class="btn primary" id="start" ${n?"":"disabled"}>Start exam</button></div>
     <div class="card setup"><h2 style="margin-top:0;font-family:var(--serif);font-weight:500">Question history</h2>
     <p class="hint">Timed exam: ${seenAll} of ${examTotal} seen. Practice answers are tracked separately from exam answers.</p>
