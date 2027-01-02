@@ -1,3 +1,3 @@
-# USABO practice (test)
+# USABO practice
 
-Practice site, test version with 25 questions.
+Passphrase-protected practice bank. Open the site and enter the passphrase.
